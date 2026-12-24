@@ -5,6 +5,7 @@ import com.leonardoyuan.triagematendimento.mensagem.MensagemService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 @RequiredArgsConstructor
@@ -13,6 +14,7 @@ public class TriagemService {
 	private final MensagemService mensagemService;
 	private final TriagemRepository triagemRepository;
 	private final ClassificadorDeMensagens classificador;
+	private final TransactionTemplate transacao;
 
 	/**
 	 * Se a mensagem já tem triagem, devolve a que existe, sem chamar a IA de novo.
@@ -34,7 +36,11 @@ public class TriagemService {
 		// Só o texto vai para a IA: nome e e-mail do cliente não saem daqui
 		Classificacao classificacao = classificador.classificar(mensagem.getTexto());
 		try {
-			return triagemRepository.save(new Triagem(mensagem.getId(), classificacao));
+			// Salva a triagem e muda o status juntos: ou acontecem os dois, ou nenhum
+			return transacao.execute(status -> {
+				mensagemService.marcarComoTriada(mensagem.getId());
+				return triagemRepository.save(new Triagem(mensagem.getId(), classificacao));
+			});
 		} catch (DataIntegrityViolationException ex) {
 			// Outro pedido salvou a triagem dessa mensagem primeiro: fica valendo a dele
 			return triagemRepository.findByMensagemId(mensagem.getId()).orElseThrow(() -> ex);

@@ -9,6 +9,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.List;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -40,7 +42,8 @@ class MensagemControllerTest {
 				.andExpect(status().isCreated())
 				.andExpect(header().string("Location", "http://localhost/mensagens/1"))
 				.andExpect(jsonPath("$.id").value(1))
-				.andExpect(jsonPath("$.texto").value("Fui cobrada duas vezes"));
+				.andExpect(jsonPath("$.texto").value("Fui cobrada duas vezes"))
+				.andExpect(jsonPath("$.status").value("PENDENTE"));
 	}
 
 	@Test
@@ -78,6 +81,26 @@ class MensagemControllerTest {
 		mockMvc.perform(get("/mensagens/99"))
 				.andExpect(status().isNotFound())
 				.andExpect(jsonPath("$.detail").value("Mensagem 99 não encontrada"));
+	}
+
+	@Test
+	@DisplayName("GET /mensagens?status=...: 200 com a lista")
+	void listarRetorna200() throws Exception {
+		when(mensagemService.listar(StatusMensagem.PENDENTE)).thenReturn(List.of(mensagem(1L), mensagem(2L)));
+
+		mockMvc.perform(get("/mensagens").param("status", "PENDENTE"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(2))
+				.andExpect(jsonPath("$[0].id").value(1));
+	}
+
+	@Test
+	@DisplayName("GET /mensagens com status que não existe: 400")
+	void listarComStatusInvalidoRetorna400() throws Exception {
+		mockMvc.perform(get("/mensagens").param("status", "INVENTADO"))
+				.andExpect(status().isBadRequest());
+
+		verifyNoInteractions(mensagemService);
 	}
 
 	private static Mensagem mensagem(Long id) {

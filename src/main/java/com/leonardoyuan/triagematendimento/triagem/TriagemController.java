@@ -21,7 +21,7 @@ public class TriagemController {
 
 	private final TriagemService triagemService;
 
-	@Operation(summary = "Classifica a mensagem com IA e sugere uma resposta",
+	@Operation(summary = "Classifica a mensagem com IA na hora, sem esperar a triagem automática",
 			description = "Se a mensagem já foi classificada, devolve a triagem que já existe.")
 	@ApiResponse(responseCode = "200", description = "Triagem da mensagem")
 	@ApiResponse(responseCode = "404", description = "Mensagem não encontrada",

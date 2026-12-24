@@ -1,14 +1,12 @@
 package com.leonardoyuan.triagematendimento.triagem;
 
-import com.leonardoyuan.triagematendimento.TestcontainersConfiguration;
+import com.leonardoyuan.triagematendimento.TesteDeIntegracao;
 import com.leonardoyuan.triagematendimento.mensagem.CriarMensagemRequest;
 import com.leonardoyuan.triagematendimento.mensagem.MensagemNaoEncontradaException;
 import com.leonardoyuan.triagematendimento.mensagem.MensagemService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -19,8 +17,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-@Import(TestcontainersConfiguration.class)
-@SpringBootTest
+@TesteDeIntegracao
 class TriagemServiceIntegrationTest {
 
 	private static final Classificacao CLASSIFICACAO =
