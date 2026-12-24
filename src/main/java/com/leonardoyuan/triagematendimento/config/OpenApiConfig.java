@@ -13,7 +13,7 @@ public class OpenApiConfig {
 		return new OpenAPI().info(new Info()
 				.title("API Triagem de Atendimento")
 				.version("v1")
-				.description("Recebe mensagens de clientes para triagem do atendimento."));
+				.description("Classifica mensagens de clientes com IA e sugere respostas para um atendente revisar."));
 	}
 
 }

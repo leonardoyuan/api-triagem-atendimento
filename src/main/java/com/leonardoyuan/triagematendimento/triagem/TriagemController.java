@@ -26,6 +26,8 @@ public class TriagemController {
 	@ApiResponse(responseCode = "200", description = "Triagem da mensagem")
 	@ApiResponse(responseCode = "404", description = "Mensagem não encontrada",
 			content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
+	@ApiResponse(responseCode = "409", description = "Mensagem já revisada por um atendente",
+			content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
 	@ApiResponse(responseCode = "503", description = "A IA falhou ou respondeu algo inválido",
 			content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
 	@PostMapping

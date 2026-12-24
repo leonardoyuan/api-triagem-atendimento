@@ -33,6 +33,7 @@ public class TriagemService {
 	}
 
 	private Triagem classificarESalvar(Mensagem mensagem) {
+		mensagem.garantirQueNaoFoiRevisada();
 		// Só o texto vai para a IA: nome e e-mail do cliente não saem daqui
 		Classificacao classificacao = classificador.classificar(mensagem.getTexto());
 		try {

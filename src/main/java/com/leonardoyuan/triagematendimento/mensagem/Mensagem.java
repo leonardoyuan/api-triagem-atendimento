@@ -49,7 +49,22 @@ public class Mensagem {
 	}
 
 	void marcarComoTriada() {
+		garantirQueNaoFoiRevisada();
 		this.status = StatusMensagem.TRIADA;
+	}
+
+	void marcarComoRevisada() {
+		garantirQueNaoFoiRevisada();
+		if (status == StatusMensagem.PENDENTE) {
+			throw new StatusInvalidoException("A mensagem %d ainda está esperando a triagem".formatted(id));
+		}
+		this.status = StatusMensagem.REVISADA;
+	}
+
+	public void garantirQueNaoFoiRevisada() {
+		if (status == StatusMensagem.REVISADA) {
+			throw new StatusInvalidoException("A mensagem %d já foi revisada".formatted(id));
+		}
 	}
 
 	/** Cada falha dobra a espera até a próxima tentativa. Na última, desiste e passa para uma pessoa. */
