@@ -14,10 +14,12 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
+import java.util.List;
 
 @Tag(name = "Mensagens")
 @RestController
@@ -27,7 +29,8 @@ public class MensagemController {
 
 	private final MensagemService mensagemService;
 
-	@Operation(summary = "Recebe uma mensagem de cliente")
+	@Operation(summary = "Recebe uma mensagem de cliente",
+			description = "A IA classifica a mensagem sozinha, alguns segundos depois.")
 	@ApiResponse(responseCode = "201", description = "Mensagem recebida")
 	@ApiResponse(responseCode = "400", description = "Dados inválidos",
 			content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
@@ -48,6 +51,14 @@ public class MensagemController {
 	@GetMapping("/{id}")
 	public MensagemResponse buscar(@PathVariable Long id) {
 		return MensagemResponse.de(mensagemService.buscar(id));
+	}
+
+	@Operation(summary = "Lista as 50 mensagens mais antigas de um status",
+			description = "Use TRIAGEM_MANUAL para ver as que a IA não conseguiu classificar.")
+	@ApiResponse(responseCode = "200", description = "Lista de mensagens")
+	@GetMapping
+	public List<MensagemResponse> listar(@RequestParam StatusMensagem status) {
+		return mensagemService.listar(status).stream().map(MensagemResponse::de).toList();
 	}
 
 }

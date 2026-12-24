@@ -1,17 +1,14 @@
 package com.leonardoyuan.triagematendimento.mensagem;
 
-import com.leonardoyuan.triagematendimento.TestcontainersConfiguration;
+import com.leonardoyuan.triagematendimento.TesteDeIntegracao;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@Import(TestcontainersConfiguration.class)
-@SpringBootTest
+@TesteDeIntegracao
 class MensagemServiceIntegrationTest {
 
 	@Autowired
@@ -28,6 +25,7 @@ class MensagemServiceIntegrationTest {
 		assertThat(salva.getNomeCliente()).isEqualTo("Maria");
 		assertThat(salva.getEmailCliente()).isEqualTo("maria@exemplo.com");
 		assertThat(salva.getTexto()).isEqualTo("Não consigo entrar na minha conta");
+		assertThat(salva.getStatus()).isEqualTo(StatusMensagem.PENDENTE);
 		assertThat(salva.getCriadoEm()).isNotNull();
 	}
 
