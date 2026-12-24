@@ -23,6 +23,7 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/triagematendimento
       DB_USER: postgres
       DB_PASSWORD: postgres
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
     ports:
       - "8080:8080"
     depends_on:
