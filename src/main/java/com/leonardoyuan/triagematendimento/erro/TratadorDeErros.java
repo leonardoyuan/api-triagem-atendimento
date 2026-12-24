@@ -1,6 +1,9 @@
 package com.leonardoyuan.triagematendimento.erro;
 
 import com.leonardoyuan.triagematendimento.mensagem.MensagemNaoEncontradaException;
+import com.leonardoyuan.triagematendimento.triagem.ClassificacaoException;
+import com.leonardoyuan.triagematendimento.triagem.TriagemNaoEncontradaException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -16,12 +19,20 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /** Transforma exceções em respostas de erro no formato Problem Details (RFC 9457). */
+@Slf4j
 @RestControllerAdvice
 public class TratadorDeErros extends ResponseEntityExceptionHandler {
 
-	@ExceptionHandler(MensagemNaoEncontradaException.class)
-	ProblemDetail naoEncontrada(MensagemNaoEncontradaException ex) {
+	@ExceptionHandler({MensagemNaoEncontradaException.class, TriagemNaoEncontradaException.class})
+	ProblemDetail naoEncontrada(RuntimeException ex) {
 		return problema(HttpStatus.NOT_FOUND, "Recurso não encontrado", ex.getMessage());
+	}
+
+	@ExceptionHandler(ClassificacaoException.class)
+	ProblemDetail falhaNaClassificacao(ClassificacaoException ex) {
+		log.warn("Triagem falhou: {}", ex.getMessage(), ex.getCause());
+		return problema(HttpStatus.SERVICE_UNAVAILABLE, "Triagem indisponível",
+				"Não foi possível classificar a mensagem agora. Ela continua salva, tente de novo mais tarde.");
 	}
 
 	@Override
