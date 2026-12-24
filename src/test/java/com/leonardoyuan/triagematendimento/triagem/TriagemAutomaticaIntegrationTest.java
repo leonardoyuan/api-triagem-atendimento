@@ -45,6 +45,7 @@ class TriagemAutomaticaIntegrationTest {
 
 	@BeforeEach
 	void limparBanco() {
+		jdbcTemplate.update("DELETE FROM revisao");
 		jdbcTemplate.update("DELETE FROM triagem");
 		jdbcTemplate.update("DELETE FROM mensagem");
 	}

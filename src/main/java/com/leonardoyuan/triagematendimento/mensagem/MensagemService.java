@@ -43,6 +43,11 @@ public class MensagemService {
 	}
 
 	@Transactional
+	public void marcarComoRevisada(Long id) {
+		buscarParaAlterar(id).marcarComoRevisada();
+	}
+
+	@Transactional
 	public void registrarFalhaNaTriagem(Long id, int maxTentativas, Duration esperaInicial) {
 		buscarParaAlterar(id).registrarFalha(maxTentativas, esperaInicial);
 	}

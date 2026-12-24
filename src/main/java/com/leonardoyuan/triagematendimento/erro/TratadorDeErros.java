@@ -1,6 +1,9 @@
 package com.leonardoyuan.triagematendimento.erro;
 
 import com.leonardoyuan.triagematendimento.mensagem.MensagemNaoEncontradaException;
+import com.leonardoyuan.triagematendimento.mensagem.StatusInvalidoException;
+import com.leonardoyuan.triagematendimento.revisao.RevisaoIncompletaException;
+import com.leonardoyuan.triagematendimento.revisao.RevisaoNaoEncontradaException;
 import com.leonardoyuan.triagematendimento.triagem.ClassificacaoException;
 import com.leonardoyuan.triagematendimento.triagem.TriagemNaoEncontradaException;
 import lombok.extern.slf4j.Slf4j;
@@ -23,9 +26,22 @@ import java.util.TreeMap;
 @RestControllerAdvice
 public class TratadorDeErros extends ResponseEntityExceptionHandler {
 
-	@ExceptionHandler({MensagemNaoEncontradaException.class, TriagemNaoEncontradaException.class})
+	@ExceptionHandler({MensagemNaoEncontradaException.class, TriagemNaoEncontradaException.class,
+			RevisaoNaoEncontradaException.class})
 	ProblemDetail naoEncontrada(RuntimeException ex) {
 		return problema(HttpStatus.NOT_FOUND, "Recurso não encontrado", ex.getMessage());
+	}
+
+	@ExceptionHandler(StatusInvalidoException.class)
+	ProblemDetail statusInvalido(StatusInvalidoException ex) {
+		return problema(HttpStatus.CONFLICT, "Operação não permitida", ex.getMessage());
+	}
+
+	@ExceptionHandler(RevisaoIncompletaException.class)
+	ProblemDetail revisaoIncompleta(RevisaoIncompletaException ex) {
+		ProblemDetail problema = problema(HttpStatus.BAD_REQUEST, "Dados inválidos", ex.getMessage());
+		problema.setProperty("erros", ex.getErros());
+		return problema;
 	}
 
 	@ExceptionHandler(ClassificacaoException.class)
